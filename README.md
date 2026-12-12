@@ -3,7 +3,11 @@
 **Argus** est un plugin pour serveur **Minecraft Java Edition** sous **Folia 26.3**. Il regroupe :
 
 - **Anti-cheat** : speed, fly, nofall, jesus, timer, reach, killaura, autoclick, fastbreak/nuker, scaffold. Chaque contrôle a des niveaux de violation (VL) qui baissent avec le temps. Selon les seuils, il prévient le staff, ramène le joueur à sa dernière position sûre (setback), puis l'expulse ou le bannit.
-- **Filtre de chat avec IA locale** : des règles rapides (mots déguisés, liens, téléphones, flood, répétitions, majuscules…) puis le jugement d'une IA qui tourne **sur ta machine** via [Ollama](https://ollama.com). Le filtre s'applique au chat public, aux chuchotements (`/msg`, `/tell`, `/w`, `/r`…), à `/me` et `/say`, aux panneaux, aux livres, aux noms donnés à l'enclume et aux pseudos. Les sanctions montent par paliers : avertissement, mute, kick.
+- **Modération du chat en deux étapes** :
+  1. **Filtre de règles** (instantané) : mots interdits même déguisés, liens, téléphones, flood, répétitions, majuscules… Un message qu'il bloque s'arrête là.
+  2. **IA locale** : un message qui passe le filtre est ensuite jugé par une IA qui tourne **sur ta machine** via [Ollama](https://ollama.com). Elle repère ce que les règles ne voient pas : insultes sans gros mots, menaces, harcèlement, arnaques…
+
+  Cette modération s'applique au chat public, aux chuchotements (`/msg`, `/tell`, `/w`, `/r`…), à `/me` et `/say`, aux panneaux, aux livres, aux noms donnés à l'enclume et aux pseudos. Les sanctions montent par paliers : avertissement, mute, kick.
 - **Journal des événements** : connexions, commandes (mots de passe masqués), morts, PvP, blocs sensibles, coffres, téléportations…
 - **Serveur MCP** (Model Context Protocol) : un assistant IA (Claude Code, Claude Desktop…) peut consulter l'état du serveur, les joueurs, les alertes et la file de relecture du chat, et modérer si on le lui permet.
 

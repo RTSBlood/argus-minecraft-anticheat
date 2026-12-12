@@ -44,11 +44,27 @@ Ollama charge le modèle au premier message et le libère après quelques minute
 
 ## Ce que fait l'IA
 
-À chaque message (avec `scope: all`) :
+Chaque message passe **d'abord par le filtre de règles, puis, seulement s'il n'a pas été bloqué, par l'IA** :
 
-1. **Règles rapides** : mots interdits même déguisés (leetspeak, lettres répétées, espaces), liens, téléphones, e-mails, flood, répétitions, majuscules, charabia. Elles bloquent tout de suite.
+```
+message ──► 1. filtre de règles ──bloqué──► refusé (l'IA n'est pas appelée)
+                     │
+                  pas bloqué
+                     ▼
+            2. verdict de relecture déjà rendu ? ──oui──► ce verdict s'applique
+                     │
+                    non
+                     ▼
+            3. IA locale ──signalé──► refusé + sanction
+                     │
+                 acceptable
+                     ▼
+                  message publié
+```
+
+1. **Filtre de règles** (instantané) : mots interdits même déguisés (leetspeak, lettres répétées, espaces), liens, téléphones, e-mails, flood, répétitions, majuscules, charabia. S'il bloque, le message est refusé tout de suite, sans appel à l'IA.
 2. **Verdicts de relecture** : si un modérateur a déjà tranché ce message (`chat-reviewed.yml`), son verdict s'applique.
-3. **IA** : elle répond par un verdict JSON (signalé ou non, catégorie, gravité de 1 à 3, raison en français). Les catégories couvrent les insultes, la haine, le harcèlement, les menaces, le contenu sexuel, l'approche de mineurs, les arnaques, les fuites d'informations personnelles et la détresse (une alerte est envoyée au staff).
+3. **IA** (seulement pour les messages que le filtre a laissés passer ; avec `scope: suspect`, seulement pour ceux qu'il juge douteux) : elle répond par un verdict JSON (signalé ou non, catégorie, gravité de 1 à 3, raison en français). Les catégories couvrent les insultes, la haine, le harcèlement, les menaces, le contenu sexuel, l'approche de mineurs, les arnaques, les fuites d'informations personnelles et la détresse (une alerte est envoyée au staff).
 4. **Contexte** : l'IA voit aussi les 3 derniers messages du joueur (10 min au plus), mais seulement ceux qui ont été bloqués ou qui s'adressent à quelqu'un. Elle repère ainsi l'acharnement.
 5. **Conversation** : pour une réponse courte (5 mots au plus, comme « bien fait » ou « toi aussi »), l'IA voit les derniers messages des autres joueurs (moins de 45 s), pour comprendre à quoi le joueur répond.
 6. **Second regard** : un blocage dû au contexte est rejugé sur le message seul. S'il est acceptable seul et que son ton est amical ou neutre, il passe.
