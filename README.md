@@ -65,6 +65,12 @@ Détails dans [docs/installation-plugin.md](docs/installation-plugin.md).
 - Compatibilité Paper/Spigot : **non testée**.
 - Une IA locale de taille moyenne se trompe parfois : garde un œil sur la file de relecture (`chat-review.jsonl`, ou les outils MCP `chat_review_list` / `chat_review_decide`).
 
+## Développement
+
+Le code du plugin, du mod de test et de cette documentation a été écrit avec l'assistant **Claude** (Anthropic), dans **Claude Code**, avec le modèle **Fable 5.2** en préréglage d'effort **élevé**.
+
+À ne pas confondre avec l'IA qui modère le chat en jeu : celle-ci est `gemma3:12b`, qui tourne en local via Ollama (voir [docs/ia-locale.md](docs/ia-locale.md)).
+
 ## Licence
 
 [MIT](LICENSE).
