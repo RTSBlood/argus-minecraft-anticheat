@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "argustest",
+	"version": "${version}",
+	"name": "Argus CheatTest",
+	"description": "Outil de test : simule des tricheries pour valider l'anti-cheat Argus. Ne fonctionne que sur localhost.",
+	"authors": ["Argus"],
+	"license": "MIT",
+	"contact": { "sources": "https://github.com/RTSBlood/argus-minecraft-anticheat" },
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.argus.cheattest.CheatTestClient"
+		]
+	},
+	"mixins": [
+		{ "config": "argustest.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

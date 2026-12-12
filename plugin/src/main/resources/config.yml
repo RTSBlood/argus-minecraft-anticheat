@@ -1,0 +1,239 @@
+# =====================================================================
+#  Argus — configuration
+#  Après modification : /argus reload  (ou l'outil MCP "reload")
+# =====================================================================
+
+# ---------------------------------------------------------------------
+#  Serveur MCP (Model Context Protocol) — transport HTTP "streamable"
+#  Un client MCP (Claude Code, Claude Desktop, etc.) se connecte sur
+#  http://<bind>:<port><path> avec l'en-tête  Authorization: Bearer <token>
+# ---------------------------------------------------------------------
+mcp:
+  enabled: true
+  bind: 127.0.0.1        # NE PAS exposer sur Internet sans reverse proxy TLS
+  port: 8765
+  path: /mcp
+  token: ""              # généré automatiquement au premier démarrage
+  allowed-origins: []    # Origin supplémentaires acceptés (les navigateurs locaux le sont déjà)
+  # Ce qu'un agent MCP a le droit de faire :
+  permissions:
+    moderation: true     # mute, unmute, warn, kick, freeze, broadcast
+    ban: false           # ban_player
+    config: true         # update_setting / reload
+    commands: false      # run_command (console) — dangereux, désactivé par défaut
+  command-allowlist: [list, tps, say, whitelist, seed]   # utilisé si commands: true
+
+# ---------------------------------------------------------------------
+#  Mode hors ligne (online-mode=false dans server.properties)
+#  ATTENTION : hors ligne, personne n'est authentifié : quiconque atteint
+#  le port peut entrer sous n'importe quel pseudo, y compris celui d'un op.
+# ---------------------------------------------------------------------
+offline-mode:
+  keep-online-uuid: true # garder l'UUID du compte Mojang du pseudo (inventaire, whitelist, op) ; cache : uuid-cache.yml
+  local-only: true # refuser toute connexion qui ne vient pas de cette machine (127.0.0.1)
+
+# ---------------------------------------------------------------------
+#  Journal des événements ("tout voir")
+# ---------------------------------------------------------------------
+monitor:
+  journal-size: 5000          # événements gardés en mémoire (consultables via MCP)
+  write-files: true           # écrit aussi plugins/Argus/journal/AAAA-MM-JJ.jsonl
+  log-ip: false               # inclure l'adresse IP des joueurs (donnée personnelle)
+  log-blocks: watch           # off | watch | all
+  watch-blocks:               # blocs suivis quand log-blocks = watch
+    - DIAMOND_ORE
+    - DEEPSLATE_DIAMOND_ORE
+    - ANCIENT_DEBRIS
+    - EMERALD_ORE
+    - DEEPSLATE_EMERALD_ORE
+    - SPAWNER
+    - TNT
+    - LAVA
+    - FIRE
+    - BEDROCK
+    - END_PORTAL_FRAME
+    - RESPAWN_ANCHOR
+  teleport-min-distance: 100  # on ne journalise que les téléportations plus longues
+  log-containers: true
+  mask-commands:              # arguments remplacés par [masqué] dans le journal
+    - login
+    - l
+    - register
+    - reg
+    - changepassword
+    - cp
+    - password
+    - unregister
+
+# ---------------------------------------------------------------------
+#  Anti-cheat
+# ---------------------------------------------------------------------
+anticheat:
+  enabled: true
+  alert-cooldown-ms: 2500     # délai min entre deux alertes identiques
+  decay-per-second: 0.15      # les VL (violation levels) baissent avec le temps
+  setback: true               # ramène le joueur à sa dernière position saine
+  kick-message: "<red>Argus : comportement anormal détecté ({check}).</red>"
+  # Chaque contrôle : enabled / alert-vl / kick-vl / ban-vl (0 = jamais) + réglages propres
+  checks:
+    speed:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 18
+      max-bps: 10.5           # blocs/seconde horizontaux max (sprint-saut ~7, marge de latence incluse)
+    fly:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 16
+      hover-ticks: 12         # ticks quasi immobiles en l'air
+      slowfall-ticks: 16      # ticks de chute anormalement lente
+      air-still-samples: 3 # échantillons de 0,5 s immobile en l'air, client actif (regard, clic)
+      air-still-idle-samples: 6 # idem quand le client ne donne aucun signe de vie (lag possible)
+    nofall:
+      enabled: true
+      alert-vl: 3
+      kick-vl: 12
+      min-fall-margin: 1.5 # blocs au-delà de la hauteur sans dégâts avant de vérifier les dégâts
+    jesus:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 16
+    timer:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 12
+      max-surplus: 40         # paquets de mouvement d'avance sur le temps réel
+      lag-credit: 100 # paquets tolérés en rafale après un silence (lag client ou gel serveur)
+      decay-per-second: 0.05 # décroissance propre : un surplus est une preuve solide, on l'oublie lentement
+    reach:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 14
+      tolerance: 0.5          # marge fixe (+ compensation du ping)
+    killaura:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 10
+      max-angle: 65 # degrés entre le regard et la boîte de collision de la cible (2 coups de suite)
+      multi-angle: 45 # écart au-delà duquel un coup compte comme « sans viser » (multi-cibles)
+      min-distance: 1.2 # en dessous, l'angle n'est pas jugé (cible collée au joueur)
+    autoclick:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 16
+      max-cps: 24
+    fastbreak:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 14
+      max-reach: 6.5          # distance max d'un bloc cassé
+      nuker-per-second: 12
+      attempts-per-second: 24 # blocs différents entamés par seconde, hors casse instantanée (vanilla : 20 au plus, un par tick en balayant clic maintenu)
+      nuker-angle: 60 # bloc attaqué à plus de N° du regard = hors du viseur (3 en 1 s)
+      instant-per-second: 30 # casses instantanées par seconde (vanilla : 20 au plus)
+    scaffold:
+      enabled: true
+      alert-vl: 4
+      kick-vl: 14
+      max-angle: 75           # bloc posé hors du champ de vision
+      max-per-second: 16
+
+# ---------------------------------------------------------------------
+#  Filtre de chat (règles + IA)
+# ---------------------------------------------------------------------
+chat:
+  enabled: true
+  filter-commands: [msg, tell, w, whisper, t, me, r, reply, say]   # commandes filtrées comme le chat
+  filter-signs: true
+  filter-books: true # livres : règles à l'écriture, puis IA (le livre retrouve son contenu précédent si elle refuse)
+  filter-anvils: true # noms donnés à l'enclume : règles au retrait, puis IA (le nom est retiré si elle refuse)
+  filter-names: true # pseudos à la connexion : règles, puis IA
+  name-action: refuse # refuse = entrée refusée quand les règles ou l'IA sont formelles ; alert = le joueur entre, le staff est prévenu
+  name-allow: [] # pseudos acceptés quoi qu'il arrive (faux positifs), sans tenir compte des majuscules
+  # --- règles rapides ---
+  flood:
+    max-messages: 5
+    per-seconds: 6
+  repeat:
+    window-seconds: 15
+    similarity: 0.85
+  caps:
+    min-length: 10
+    max-ratio: 0.7
+  max-char-repeat: 6          # "aaaaaaa"
+  block-gibberish: true       # charabia : lettres frappées au hasard ("fhjefkjwnzebf")
+  block-links: true
+  link-whitelist: [youtube.com, youtu.be, twitch.tv, discord.gg, minecraft.net, github.com]
+  block-personal-info: true   # téléphones, e-mails
+  watch-words:                # ne bloquent pas mais envoient le message à l'IA
+    - kill
+    - kys
+    - tuer
+    - tue
+    - suicide
+    - mort
+    - nazi
+    - hitler
+    - viol
+    - ip
+    - adresse
+    - swat
+    - ddos
+    - dox
+  # --- paliers de sanctions (numéro de strike -> action) ---
+  strikes:
+    decay-minutes: 30
+    ladder:
+      1: "warn"
+      2: "warn"
+      3: "mute:5m"
+      4: "mute:30m"
+      5: "kick"
+      6: "mute:24h"
+  # --- IA ---
+  ai:
+    # off     : pas d'IA
+    # suspect : l'IA ne juge que les messages douteux (mots surveillés, jurons légers, écriture déguisée…)
+    # all     : TOUS les messages passent par l'IA (retenus au plus hold-ms ; si elle est trop lente le message
+    #           passe quand même, et un verdict tardif supprime le message / sanctionne). Plus de charge GPU.
+    scope: all
+    backend: ollama           # ollama | anthropic
+    hold-ms: 3000             # attente max avant de laisser passer (en cas de lenteur : on laisse passer)
+    min-confidence: 0.0       # en dessous, on ignore le verdict de l'IA (0 = elle bloque dès qu'elle signale)
+    min-severity: 1           # 1 = léger, 2 = grave, 3 = très grave
+    cache-size: 500
+    max-queue: 50
+    # Conversation : pour une réponse courte ("bien fait", "toi aussi"), l'IA voit aussi les derniers messages
+    # des autres joueurs dans le chat public. Jamais pour un message long, qui se comprend seul.
+    conversation:
+      enabled: true
+      max-words: 5 # au-delà, le message est jugé sans la conversation
+      max-age-seconds: 45 # ancienneté maximale des messages des autres joueurs
+    # Relecture par un juge plus fort (modérateur, ou grand modèle connecté par MCP : chat_review_list / chat_review_decide).
+    # chat-review.jsonl reçoit ce que l'IA a bloqué, ou autorisé avec un doute ; chat-reviewed.yml garde les verdicts
+    # rendus, qui priment ensuite sur l'IA.
+    review:
+      enabled: true
+      doubt-confidence: 0.85  # verdict de l'IA sous cette confiance = « avec un doute »
+    ollama:
+      url: http://127.0.0.1:11434
+      model: "gemma3:12b"
+      think: ""               # "", "low", "medium", "high" pour les modèles à raisonnement
+    anthropic:
+      api-key: ""             # ou variable d'environnement ANTHROPIC_API_KEY
+      model: claude-haiku-5-5
+      url: https://api.anthropic.com/v1/messages
+
+# ---------------------------------------------------------------------
+#  Messages (MiniMessage)
+# ---------------------------------------------------------------------
+messages:
+  prefix: "<dark_gray>[<red>Argus</red>]</dark_gray> "
+  chat-blocked: "<red>Message bloqué : {reason}.</red>"
+  chat-warn: "<yellow>Attention : {reason}. (avertissement {strikes})</yellow>"
+  chat-muted: "<red>Tu es muet encore {remaining}. Raison : {reason}</red>"
+  chat-mute-applied: "<red>Tu as été rendu muet pour {duration} : {reason}</red>"
+  name-refused: '<red>Pseudo refusé par Argus : {reason}.</red><newline><gray>Choisis un autre pseudo pour entrer.</gray>'
+  chat-kick: "<red>Expulsé pour comportement répété dans le chat.</red>"
+  alert-ac: "<red>{player}</red> <gray>→</gray> <yellow>{check}</yellow> <gray>VL {vl}</gray> <dark_gray>{detail}</dark_gray>"
+  alert-chat: "<gold>{player}</gold> <gray>[{source}/{category}]</gray> <white>{text}</white>"

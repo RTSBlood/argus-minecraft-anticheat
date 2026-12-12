@@ -1,0 +1,29 @@
+# Compilation
+build/
+out/
+classes/
+.gradle/
+*.class
+
+# Données d'un serveur de test (ne jamais publier : jetons, UUID, journaux)
+server/
+run/
+*.log
+*.jsonl
+uuid-cache.yml
+mutes.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Éditeurs et systèmes
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+*.DS_Store
+Thumbs.db

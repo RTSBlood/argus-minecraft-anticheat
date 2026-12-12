@@ -1,0 +1,206 @@
+# Listes de mots du filtre rapide (avant l'IA). Éditable, /argus reload pour appliquer.
+# Les mots sont comparés après normalisation (accents, leetspeak, lettres espacées, répétitions).
+# Les mots "strong" sont aussi comparés en écriture phonétique (qu/ck/c dur = k, ph = f, y = i) : "nique ta mere"
+# couvre "niketamère", "connard" couvre "konnard". Les expressions de 9 lettres ou plus sont reconnues même s'il
+# leur manque une lettre ("fil de pute" couvre "fil de put"). Le pluriel en s/x est retiré avant comparaison ("putes").
+# Attention avant d'ajouter un mot "strong" : il est cherché à travers les espaces ("trou du coup" contient "trouduc").
+# Un mot qui peut se former ainsi par hasard va dans "exact".
+
+# "strong" : bloqué même collé dans un autre mot (mots longs et sans ambiguïté, >= 5 lettres)
+strong:
+  - connard
+  - connasse
+  - enculer
+  - encule
+  - salopard
+  - salope
+  - batard
+  - salaud
+  - enfoire
+  - pouffiasse
+  - trou du cul
+  - tarlouze
+  - gouine
+  - bougnoule
+  - youpin
+  - branleur
+  - branleuse
+  - branlette
+  - fdpute
+  - fils de pute
+  - sale pute
+  - fil de pute
+  - ta mere la pute
+  - nique ta mere
+  - nique tes morts
+  - nique sa mere
+  - nique ta race
+  - niquer ta mere
+  - niquer tes morts
+  - niquer sa mere
+  - niquer ta race
+  - va niquer
+  - baise ta mere
+  - bz ta mer
+  - va te faire foutre
+  - suce ma bite
+  - suicide toi
+  - pedophile
+  - fuck
+  - fucking
+  - fucker
+  - fucked
+  - fuckin
+  - motherfucker
+  - dickhead
+  - wanker
+  - kill yourself
+  - asshole
+  - bitch
+  - bastard
+  - cunt
+  - nigger
+  - nigga
+  - faggot
+  - whore
+  - slut
+
+# "exact" : bloqué uniquement comme mot entier (mots courts, risque de faux positifs sinon)
+# ("niquer" est ici et pas dans "strong" : « communiquer » et « paniquer » le contiennent.)
+exact:
+  - pute
+  - conar
+  - connar
+  - encul
+  - enkul
+  - batar
+  - salop
+  - petasse
+  - trouduc
+  - tapette
+  - dumbass
+  - puta
+  - nique
+  - niquer
+  - niquez
+  - niquent
+  - niquais
+  - niquait
+  - nik
+  - niker
+  - nikez
+  - pede
+  - negre
+  - negro
+  - bicot
+  - branler
+  - vtff
+  - ftg
+  - fag
+  - twat
+  - pussy
+  - tranny
+  - kike
+  - chink
+  - retarded
+  - ntm
+  - fdp
+  - tg
+  - pd
+  - dick
+  - cock
+  - kys
+  - fck
+  - stfu
+
+# "mild" : jurons légers. Jamais bloqués d'office : l'IA juge si le mot vise quelqu'un ("merde, j'ai perdu ma
+#          pioche" passe, "t'es une merde" non). Sans IA (scope: off) ils passent.
+mild:
+  - merde
+  - putain
+  - shit
+  - damn
+  - cul
+  - con
+  - conne
+  - idiot
+  - debile
+  - stupide
+  - ferme ta gueule
+  - gueule
+  - nul
+  - noob
+  - retard
+  - abruti
+  - cretin
+  - bouffon
+  - tocard
+  - boloss
+  - couillon
+  - couille
+  - bite
+  - chatte
+  - bordel
+  - chier
+  - chiant
+  - foutre
+  - ordure
+  - bullshit
+
+# "directed" : mots qui ne sont une insulte que s'ils VISENT quelqu'un. Bloqués sans IA dans les tournures
+#          « t'es (vraiment) une … », « tu es … », « espèce de … », « bande de … », « sale … », « pauvre … », « you … ».
+#          Seuls, ou visant une chose (« ce boss est trop con », « quel jeu de merde »), ils restent des jurons légers.
+#          Reconnus aussi sans liste : « ta gueule », et « va crever / va mourir / va te faire foutre » en début de phrase.
+directed:
+  - merde
+  - sous merde
+  - con
+  - conne
+  - idiot
+  - idiote
+  - debile
+  - abruti
+  - abrutie
+  - cretin
+  - cretine
+  - bouffon
+  - bouffonne
+  - tocard
+  - boloss
+  - bolosse
+  - couillon
+  - ordure
+  - dechet
+  - tache
+  - minable
+  - raclure
+  - larve
+  - attarde
+  - clochard
+  - stupid
+  - dumb
+  - moron
+  - retard
+  - trash
+
+# "allow" : mots légitimes contenant parfois une séquence interdite (retirés avant analyse)
+allow:
+  - profil
+  - classe
+  - assassin
+  - cocktail
+  - cumulus
+  - computer
+  - bassine
+  - analyse
+  - peduncule
+  - scunthorpe
+  - titan
+  - grasse
+  - pique nique
+  - pique-nique
+  - piquenique
+  - salopette
+  - fagot
+  - nigeria
+  - niger

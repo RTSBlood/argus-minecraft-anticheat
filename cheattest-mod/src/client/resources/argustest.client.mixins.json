@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.argus.cheattest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["MovePacketMixin", "TickRateMixin", "XrayStateMixin", "XrayFaceMixin", "XrayFluidMixin", "VelocityMixin", "BlinkMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

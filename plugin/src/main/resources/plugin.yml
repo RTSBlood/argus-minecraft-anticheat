@@ -1,0 +1,25 @@
+name: Argus
+version: 1.0.0
+main: dev.argus.ArgusPlugin
+api-version: '26.3'
+folia-supported: true
+description: Surveillance du serveur, anti-cheat, filtre de chat assisté par IA et serveur MCP.
+authors: [Argus]
+website: https://github.com/RTSBlood/argus-minecraft-anticheat
+
+commands:
+  argus:
+    description: Commandes d'administration d'Argus
+    usage: /argus <status|alerts|player|vl|mute|unmute|chattest|mcp|reload>
+    aliases: [ag]
+
+permissions:
+  argus.admin:
+    description: Accès à toutes les commandes Argus
+    default: op
+  argus.alerts:
+    description: Recevoir les alertes anti-cheat et modération
+    default: op
+  argus.bypass:
+    description: Ignoré par l'anti-cheat et le filtre de chat
+    default: false

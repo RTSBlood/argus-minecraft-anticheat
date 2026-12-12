@@ -1,0 +1,30 @@
+# Compile le mod de test CheatTest à chaque push et pull request.
+# (Le plugin se compile contre les jars d'un serveur Folia : voir plugin/build.sh.)
+name: build-cheattest-mod
+on: [pull_request, push]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cheattest-mod
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew build
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: argus-cheattest
+          path: cheattest-mod/build/libs/
